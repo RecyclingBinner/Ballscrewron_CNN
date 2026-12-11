@@ -1,0 +1,14 @@
+name: MEW_CNN
+channels:
+  - conda-forge
+dependencies:
+  - python
+  - pandas
+  - matplotlib
+  - jupyter
+  - opencv
+  - scikit-learn
+  - pip
+  - pip:
+      - torch
+      - torchvision
