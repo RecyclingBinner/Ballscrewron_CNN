@@ -13,13 +13,20 @@ CLASSES = ["jet", "no_jet"]
 parser = argparse.ArgumentParser()
 parser.add_argument("--limit", type=int, default=0)
 parser.add_argument("--epochs", type=int, default=5)
+parser.add_argument("--holdout", type=float, default=0)
 args = parser.parse_args()
 
 torch.manual_seed(0)
 device = "cuda" if torch.cuda.is_available() else "cpu"
 print("device:", device)
 
-df = pd.read_csv("results/labels.csv")
+df = pd.read_csv("results/labels.csv", low_memory=False)
+tag = ""
+if args.holdout:
+    df["split"] = "train"
+    df.loc[df["voltage_kV"] == args.holdout, "split"] = "test"
+    tag = f"_holdout_{args.holdout}kV"
+    print("holding out", args.holdout, "kV")
 train_df = df[df["split"] == "train"]
 test_df = df[df["split"] == "test"]
 if args.limit:
@@ -55,7 +62,7 @@ model.fc = nn.Linear(model.fc.in_features, len(CLASSES))
 model = model.to(device)
 
 counts = train_df["label"].value_counts()
-weights = torch.tensor([len(train_df) / (len(CLASSES) * counts[c]) for c in CLASSES], dtype=torch.float32)
+weights = torch.tensor([len(train_df) / (len(CLASSES) * counts.get(c, 1)) for c in CLASSES], dtype=torch.float32)
 loss_fn = nn.CrossEntropyLoss(weight=weights.to(device))
 optimizer = torch.optim.Adam(model.parameters(), lr=1e-4)
 
@@ -90,11 +97,12 @@ for epoch in range(1, args.epochs + 1):
     log.append({"epoch": epoch, "train_loss": train_loss, "test_loss": test_loss, "test_accuracy": accuracy})
     print(log[-1])
 
-pd.DataFrame(log).to_csv("results/training_log.csv", index=False)
+pd.DataFrame(log).to_csv(f"results/training_log{tag}.csv", index=False)
 
 out = test_df[["path", "video", "voltage_kV", "t_s", "label"]].copy()
 out["predicted"] = pred
 out["p_no_jet"] = probs[:, CLASSES.index("no_jet")].numpy()
-out.to_csv("results/test_predictions.csv", index=False)
-torch.save(model.state_dict(), "results/model.pt")
-print("saved results/training_log.csv, results/test_predictions.csv, results/model.pt")
+out.to_csv(f"results/test_predictions{tag}.csv", index=False)
+if not tag:
+    torch.save(model.state_dict(), "results/model.pt")
+print("saved results for", tag if tag else "the fixed split")
