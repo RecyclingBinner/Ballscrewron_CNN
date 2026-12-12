@@ -5,7 +5,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 
-files = sorted(glob.glob("results/test_predictions_holdout_*.csv"))
+files = sorted(glob.glob("results/talapas/test_predictions_holdout_*.csv"))
 print("reading", len(files), "hold-out prediction files")
 pred = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
 log = pd.read_csv("results/training_log.csv")

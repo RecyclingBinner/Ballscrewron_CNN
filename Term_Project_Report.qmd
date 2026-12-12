@@ -1,0 +1,129 @@
+---
+title: "Detecting Jet Breakage in Melt Electrowriting with a CNN"
+author: "Andre Olarra"
+format:
+  html:
+    embed-resources: true
+---
+
+```{python}
+#| label: setup
+#| include: false
+import glob
+import pandas as pd
+import matplotlib.pyplot as plt
+
+files = sorted(glob.glob("results/talapas/test_predictions_holdout_*.csv"))
+pred = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
+n_frames = len(pred)
+accuracy = (pred["label"] == pred["predicted"]).mean()
+baseline = pred["label"].value_counts(normalize=True).max()
+labels = pd.read_csv("results/labels.csv", low_memory=False)
+```
+
+## Introduction
+
+In this term project I set out to set up and train a CNN to detect fiber breakage based on 10 videos our lab had collected that included some parameters in the title and some
+sections where the fiber breaks, blobs, hasn't formed, or is stable. In my proposal I had hoped to predict fiber diameter from video data. Unfortunately, I was unable to find any
+scaffolds paired with videos, as such I pivoted to a jet breakage detecting CNN.
+
+## Data
+
+For the data, 9 videos of MEW printing, some with pulsing and breaking of the jet, were used. Their frames were extracted to a frames folder in the data directory. This resulted in about
+19 GB of data between the frames and video. On top of that, the titles of the videos contained the voltage of the print, nozzle gauge, nozzle to collector gap in mm, pressure, and print
+speed in mm/min. While only the voltage and video was really used in this project, in the future I hope to incorporate these into a closed-loop control system utilizing the CNN.
+I ended up excluding the last video, due to its lighting differing from the others.
+
+## Methods
+
+This small CNN was trained and ran both on my computer and Talapas. I used a GPU node on Talapas as they're both the most idle and well suited to training a CNN. For training, the frames from
+9 videos were ran through a measuring script to determined if the jet was broken or unbroken. All of the scripts were
+written in python to allow for adaptation to the work I hope to do soon, as well as to allow others who would like to utilize it to do so. To run the CNN, I created a script to
+extract all of the frames from said videos and place them into a respective folder in /data. When setting up what was classified as a break, the initial setup took some back and forth,
+as the measure frames script used as part of the training had a lot of false positives. This was amended by searching for a small strip of dark pixels and calling that a jet, while
+anything larger was classified as a blob. For testing the CNN, one video was held out while it was trained on the remaining 8. It was then ran on the trained CNN to detect fiber breakage.
+
+For Talapas, I used a GPU node with 1 GPU, 4 CPU cores, 16 GB of memory requested (only about 2 GB of which were used). It completed in 21 minutes and 20 seconds. I exported the data back to my computer alongside the data from my laptop.
+
+## Results
+
+Breakage of the jet was shown to happen far more often at lower voltages, where the jet was unable to remain consistent, likely due to a lack of charge buildup for the given gap.
+We see with increasing voltages that the fiber breaking appeared to diminish, as can be seen when comparing the 3.7 kV data to the 3.5 kV data. We also see that this rudimentary CNN is already quite accurate when it comes to detecting a broken fiber, as well as when the probability of one being broken is increased.
+Across `{python} f"{n_frames:,}"` held-out frames the CNN was correct on
+`{python} f"{accuracy:.1%}"`, against `{python} f"{baseline:.1%}"` for always
+predicting the most common class, the jet being present. This indicates that the CNN was quite accurate at detecting whether there was or was not a jet.
+
+```{python}
+#| label: fig-pulsing
+#| fig-cap: "Median variation of cone area over 10 s windows, jetting frames only, by voltage."
+#| echo: false
+jet = labels[labels["label"] == "jet"]
+med = jet.groupby("voltage_kV")["area_cv"].median()
+fig, ax = plt.subplots(figsize=(5, 3.2))
+ax.plot(med.index, med.values, marker="o")
+ax.set_xlabel("voltage (kV)")
+ax.set_ylabel("median cone-area variation")
+plt.show()
+```
+
+Cone area variation data was also collected, as I initially wanted to see if pulsing could be predicted or used. As we can see, it seems to correlate with increased jet breakage.
+
+![Accuracy on each video when it was held out of training.](results/accuracy_by_video.png){#fig-accuracy}
+
+![Actual and predicted jet state over time for the 3.7 kV video.](results/timeline_3.7kV.png){#fig-timeline37}
+
+```{python}
+#| label: fig-frames37
+#| fig-cap: "Frames from the 3.7 kV video: the middle of the longest jetting period (left) and the middle of the broken period that follows it (right). Titles give the time in the video and the CNN's probability of no jet for that frame."
+#| echo: false
+def middle_of_longest_run(v, state):
+    v = v.sort_values("t_s")
+    new_run = (v["label"] != v["label"].shift()) | (v["t_s"].diff() > 0.15)
+    run_id = new_run.cumsum()
+    keep = v["label"] == state
+    runs = v[keep].groupby(run_id[keep])
+    longest = max(runs, key=lambda item: len(item[1]))[1]
+    return longest.iloc[len(longest) // 2]
+
+def show_examples(voltage):
+    v = pred[pred["voltage_kV"] == voltage].sort_values("t_s")
+    jet_row = middle_of_longest_run(v, "jet")
+    broken_row = middle_of_longest_run(v[v["t_s"] > jet_row["t_s"]], "no_jet")
+    fig, axes = plt.subplots(1, 2, figsize=(9, 3.6))
+    for ax, row, name in zip(axes, [jet_row, broken_row], ["jet", "no jet"]):
+        ax.imshow(plt.imread(row["path"]), cmap="gray")
+        ax.set_title(f"{name}, t = {row['t_s']:.0f} s, CNN P(no jet) = {row['p_no_jet']:.2f}", fontsize=9)
+        ax.axis("off")
+    fig.tight_layout()
+    plt.show()
+
+show_examples(3.7)
+```
+
+![Actual and predicted jet state over time for the 3.5 kV video.](results/timeline_3.5kV.png){#fig-timeline35}
+
+```{python}
+#| label: fig-frames35
+#| fig-cap: "Frames from the 3.5 kV video: the middle of the longest jetting period (left) and the middle of the broken period that follows it (right). Titles give the time in the video and the CNN's probability of no jet for that frame."
+#| echo: false
+show_examples(3.5)
+```
+
+## Limitations
+
+The main limitation of this project was the video we had previously collected. As it wasn't for the purpose of this project, I had to pivot from a CNN that could predict fiber diameter
+to one that simply detected when the jet broke. Having a live feed of temps, voltage, humidity, motion platform speed, and nozzle gap would allow for more accurate detection. Additionally,
+a higher resolution camera would allow for more precise tracking of the jet and Taylor cone.
+
+## Future Work
+
+This is the beginning of some work I hope to continue that should lead to a CNN running on an Nvidia Jetson Orin
+Nano Super that is directly connected to my MEW printer. As of today, I have a funded undergrad through KCUS to help with this work! I plan on collecting video, setting parameters,
+training the CNN, and developing the hardware while my undergrad, Joseph, focuses on a digital twin hardware and software project using a stereo camera system, which will hopefully be
+folded into my work. Our aim is to both allow the printer the ability to determine ideal printing parameters, such as hotend temp, chamber temp, chamber humidity, print speed, nozzle gap,
+and voltage, as well as use the then established parameters and vision system to correct for any deviations during printing. This will allow for quick polymer printing setup and increased
+reproducibility of MEW constructs.
+
+## Code
+
+Code is available at <https://github.com/RecyclingBinner/Ballscrewron_CNN>.
