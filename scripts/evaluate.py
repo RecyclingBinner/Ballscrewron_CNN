@@ -1,9 +1,13 @@
+import glob
+
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 
-pred = pd.read_csv("results/test_predictions.csv")
+files = sorted(glob.glob("results/test_predictions_holdout_*.csv"))
+print("reading", len(files), "hold-out prediction files")
+pred = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
 log = pd.read_csv("results/training_log.csv")
 
 pred["correct"] = pred["label"] == pred["predicted"]
@@ -110,3 +114,15 @@ for voltage, v in pred.groupby("voltage_kV"):
 breaks = pd.DataFrame(rows)
 breaks.to_csv("results/breaks_predicted_vs_actual.csv", index=False)
 print(breaks.to_string(index=False))
+
+per_video = pred.groupby("voltage_kV")["correct"].mean()
+fig, ax = plt.subplots(figsize=(6, 3.5))
+ax.bar([str(v) for v in per_video.index], per_video.values, color="tab:blue")
+ax.set_ylim(0, 1.05)
+ax.set_xlabel("video (kV)")
+ax.set_ylabel("accuracy on that video")
+ax.legend(loc="lower right")
+fig.tight_layout()
+fig.savefig("results/accuracy_by_video.png", dpi=200)
+plt.close(fig)
+print(per_video.round(3))
