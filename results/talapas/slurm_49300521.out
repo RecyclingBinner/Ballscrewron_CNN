@@ -1,0 +1,65 @@
+Job 49300521 on n0301.talapas.uoregon.edu at Fri Dec 11 19:45:38 PST 2026
+device: cuda
+holding out 3.5 kV
+train frames: 28844  test frames: 8996
+{'epoch': 1, 'train_loss': 0.055962651633883406, 'test_loss': 0.04554080816480302, 'test_accuracy': 0.9788795020008892}
+{'epoch': 2, 'train_loss': 0.01832674117934841, 'test_loss': 0.021393144334902057, 'test_accuracy': 0.9842152067585593}
+{'epoch': 3, 'train_loss': 0.016839612519759926, 'test_loss': 0.021767302882922737, 'test_accuracy': 0.9815473543797243}
+saved results for _holdout_3.5kV
+device: cuda
+holding out 3.7 kV
+train frames: 35119  test frames: 2721
+{'epoch': 1, 'train_loss': 0.012935586764932313, 'test_loss': 0.13655033089415877, 'test_accuracy': 0.9386255053289232}
+{'epoch': 2, 'train_loss': 0.0061506273243990515, 'test_loss': 0.1624762754473786, 'test_accuracy': 0.9507533994854833}
+{'epoch': 3, 'train_loss': 0.0046395379081832794, 'test_loss': 0.23500632222750606, 'test_accuracy': 0.9283351708930541}
+saved results for _holdout_3.7kV
+device: cuda
+holding out 3.8 kV
+train frames: 33238  test frames: 4602
+{'epoch': 1, 'train_loss': 0.014040487126862906, 'test_loss': 0.0006222368859224951, 'test_accuracy': 1.0}
+{'epoch': 2, 'train_loss': 0.009063671459895686, 'test_loss': 0.00013595854773202642, 'test_accuracy': 1.0}
+{'epoch': 3, 'train_loss': 0.006993944770516217, 'test_loss': 0.00028968504255132404, 'test_accuracy': 1.0}
+saved results for _holdout_3.8kV
+device: cuda
+holding out 3.9 kV
+train frames: 34264  test frames: 3576
+{'epoch': 1, 'train_loss': 0.015909336364132005, 'test_loss': 0.0004945237370730342, 'test_accuracy': 1.0}
+{'epoch': 2, 'train_loss': 0.008218352687687617, 'test_loss': 0.000237159167589389, 'test_accuracy': 1.0}
+{'epoch': 3, 'train_loss': 0.006312551384801734, 'test_loss': 3.5859805621693275e-05, 'test_accuracy': 1.0}
+saved results for _holdout_3.9kV
+device: cuda
+holding out 4.0 kV
+train frames: 33930  test frames: 3910
+{'epoch': 1, 'train_loss': 0.01426367498556854, 'test_loss': 0.04584419922170746, 'test_accuracy': 0.9925831202046036}
+{'epoch': 2, 'train_loss': 0.00693603279539119, 'test_loss': 0.053103373277142804, 'test_accuracy': 0.9925831202046036}
+{'epoch': 3, 'train_loss': 0.004756607556850928, 'test_loss': 0.06811788090364174, 'test_accuracy': 0.9925831202046036}
+saved results for _holdout_4.0kV
+device: cuda
+holding out 4.1 kV
+train frames: 33870  test frames: 3970
+{'epoch': 1, 'train_loss': 0.016223907898385934, 'test_loss': 0.0002721001683280279, 'test_accuracy': 1.0}
+{'epoch': 2, 'train_loss': 0.00859738015910709, 'test_loss': 3.312133848332854e-05, 'test_accuracy': 1.0}
+{'epoch': 3, 'train_loss': 0.006635728559821032, 'test_loss': 2.7901229212706865e-05, 'test_accuracy': 1.0}
+saved results for _holdout_4.1kV
+device: cuda
+holding out 4.2 kV
+train frames: 34436  test frames: 3404
+{'epoch': 1, 'train_loss': 0.01627157676876507, 'test_loss': 0.0007849606397311662, 'test_accuracy': 1.0}
+{'epoch': 2, 'train_loss': 0.009728727798939997, 'test_loss': 0.00029433417651699974, 'test_accuracy': 1.0}
+{'epoch': 3, 'train_loss': 0.00699389673716197, 'test_loss': 0.0002034862058287263, 'test_accuracy': 1.0}
+saved results for _holdout_4.2kV
+device: cuda
+holding out 4.5 kV
+train frames: 34508  test frames: 3332
+{'epoch': 1, 'train_loss': 0.016064854435895424, 'test_loss': 0.0002697367537407177, 'test_accuracy': 1.0}
+{'epoch': 2, 'train_loss': 0.00820867314327649, 'test_loss': 0.0005714837818782182, 'test_accuracy': 1.0}
+{'epoch': 3, 'train_loss': 0.006762343103796291, 'test_loss': 0.00012863323528214502, 'test_accuracy': 1.0}
+saved results for _holdout_4.5kV
+device: cuda
+holding out 5.0 kV
+train frames: 34511  test frames: 3329
+{'epoch': 1, 'train_loss': 0.015547497870671976, 'test_loss': 0.0004049644090143472, 'test_accuracy': 1.0}
+{'epoch': 2, 'train_loss': 0.009447743711420289, 'test_loss': 0.0004051597294344043, 'test_accuracy': 1.0}
+{'epoch': 3, 'train_loss': 0.006857420368113954, 'test_loss': 0.0007699309585029334, 'test_accuracy': 1.0}
+saved results for _holdout_5.0kV
+Finished at Fri Dec 11 20:06:55 PST 2026
